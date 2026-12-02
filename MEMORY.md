@@ -571,6 +571,23 @@ Office or a target mapping use the published one: `2C` + the `sqlViewName` of th
 view (bank reval: `2CZZ1_BZHO1M6TDK65`). Two exports with different `ZZ9_` names are one query
 previewed twice, not two queries.**
 
+**M-32 - `type` pasted a stale clipboard into a mail draft.** (01/12/26 · desktop control, bank reval reply)
+The computer-use `type` action reports "Typed (via clipboard)", but without the clipboard-write grant it
+only presses paste: whatever was copied last goes in. A URL copied inside the remote desktop landed in an
+Outlook reply (the remote clipboard is shared with the laptop), and earlier the same thing left a file-name
+box empty.
+→ **Ask for clipboard write in the first `request_access`, look at the field after the first `type`, and
+inside the remote desktop type with single `key` actions. A copy made there replaces the laptop's clipboard.**
+
+**M-33 - Put a tile in a catalog and group, but OCD shows tiles through spaces and pages.** (01/12/26 ·
+`ovl/zfi_tasa_recon`, `ovl/zfi_sub_loan_sched`)
+The Launchpad Designer group "Bank Reports" looked like the place the Bank Revaluation tile is shown. It is
+not: users see it on page `Z_FI_S_GR` (space "BANK REPORT", Manage Launchpad Pages), created by SAP_GRC3 on
+their request OCDK920462. A tile in catalog + group only is reachable from the App Finder.
+→ **For a new tile on OCD, open the launchpad home first and see where the model tile is shown. Catalog
+`ZZ1_BANKREVAL_REPORT` is ours to edit (client 500, no transport prompt); the `Z_*` pages are SAP_GRC3's -
+ask before editing one.**
+
 ---
 
 ## 6. Shipping — what can and cannot go back through abapGit
@@ -602,7 +619,7 @@ maintenance views/TMG, SNRO number ranges, SU21 auth objects, SCDO change docume
 | `ovl/zgr_fsitem_remap/` | ZIP `ZGR_FSITEM_REMAP.zip` built 06/11/26 (2 DOMA, 3 DTEL, TABL, DDLS cube on `I_MatrixConsolidationReportC`; **no DEVC**, package chosen at import) from the bank reval / forecast-paints shapes. **Not yet imported.** TMG and C1 release manual |
 | `ovl/per_barrel_agenda/` | hybrid, built 10/11/26: table function `ZI_PBA_AGENDA_TF` and AMDP class `ZCL_PBA_AGENDA_TF` by ADT paste first (a view on a table function will not activate before its class, and abapGit activates DDLS before CLAS), then ZIP `ZFI_PBA.zip` with 2 DDLS in the JIB shape. Package without an existing offline repo. **All four created by paste in ADT and active, 10/11/26; the ZIP was not used.** C1 release manual |
 | `ovl/zfi_sub_loan_sched/` | **All built in OCD 500 by ADT on 23/11/26, TR OCDK920552, package `ZFI_OTH`** - ZIPs in the folder not used and stale. DDIC by ADT wizards, TF → class → cube by paste, SE54 FG `ZFI_SLDI`, C1 release, three CAQ queries published (`2CZZ1_200HYYH5R7ZM` loan, `2CZZ1_14IFEG0E06GT` interest, `2CZZ1_GZ22O2H113GC` deemed). SM30 entries are client data, not on the TR |
-| `ovl/zfi_tasa_recon/` | **Built in OCD 500 on 24/11/26, TR OCDK920558, new package `ZFI_TASA`.** DDIC by ADT wizards (`ZFI_TASA_DDIC.zip` built, not used), 6 classic CDS views by ADT paste, both cubes C1, three CAQ queries published (`2CZZ1_MV4AETHIWQTD` income, `2CZZ1_ZAS7W42BS1ZW` balance, `2CZZ1_5FJ6YJM19FAS` aging). SE54 FG `ZFI_TASA` + 58 SM30 entries done; income, balance, aging tie to the workbook. Tile pending |
+| `ovl/zfi_tasa_recon/` | **Built in OCD 500 on 24/11/26, TR OCDK920558, new package `ZFI_TASA`.** DDIC by ADT wizards (`ZFI_TASA_DDIC.zip` built, not used), 6 classic CDS views by ADT paste, both cubes C1, three CAQ queries published (`2CZZ1_MV4AETHIWQTD` income, `2CZZ1_ZAS7W42BS1ZW` balance, `2CZZ1_5FJ6YJM19FAS` aging). SE54 FG `ZFI_TASA` + 58 SM30 entries done; income, balance, aging tie to the workbook. Tile created 01/12/26 in catalog and group `ZZ1_BANKREVAL_REPORT`, tested; not yet on page `Z_FI_S_GR` |
 | `ovl/capex_provisional/` | ZIP `ZFI_PCX.zip` built 20/11/26 (10 DOMA, 27 DTEL, 6 TABL, 3 PROG with TPOOL; no DEVC, no lock object, no message class). Screen-free: editable `CL_GUI_ALV_GRID` on `DEFAULT_SCREEN`, Save in the grid toolbar. **Imported and active on OCD 500, 23/11/26, new package `ZFI_PCX`, TR OCDK920554** - the first PROG + TPOOL and fixed-value domains (`DD07V_TAB`) through abapGit on OCD. Program changes after the import went in by ADT paste. SE54 FG `ZFI_PCX`, SE93 `ZFI_PCX01/02/03` by hand. **Still unproven:** the editable grid at runtime (no `ZFI_PCX` authorisation yet) |
 | `kpmg/zfi_tds_cl34/` | complete ZIP that **failed four imports**; shipped by paste |
 | `kpmg/zmm_po_budget/` overall | hybrid — DDIC + message class by ZIP; BAdI insert, SE54 event, screen module, TMG, SE93 by hand |

@@ -28,6 +28,49 @@ So the columns go into a **custom cube**, and the query is **re-created** in the
 that cube (a new ID, e.g. `ZZ1_BR_REPORT2`; fields re-selected — far fewer than the 247
 now selected; hierarchy re-picked).
 
+## Status 01/12/26
+
+- Arnav's reply went out at 11:38 (his shortened version, three OCD screenshots, asking for her FBL3N
+  selection screen). Khyati answered the same day with FBL3N of the **Production** server as on 31.03.2026:
+  COP 2,516,920,499 / INR 64,294,806.56 / USD 685,811.27
+  (`original/Khyati_mail_2026-12-01_FBL3N_PRD_95671.webp`). Her figure was Production all along, not OCD.
+- That is the OCD balance without document 1325000001, exact in COP and USD (OCD -315,492,521 /
+  -108,583.68; the document nets -2,832,413,020 / -794,394.95). The document was entered in OCD on
+  14.10.2026 by SAP_JV through SE38. **Production was not looked at** - this rests on her total.
+- Her words: if the issue is confined to Development and Production is right, treat the observation as
+  addressed and closed. Reply drafted 01/12/26. No report change.
+- TASA Recon and Subsidiaries Loan Schedule tiles created the same day: see their own NOTES.
+
+## Status 30/11/26
+
+Third testing mail (Khyati, received by 30/11/26; screenshots `original/Khyati_mail_2026-11-30_*.png`). After the
+25/11 query changes (Account Number column after G/L Account, Converted USD in USD, Difference = SAP Reported
+Amount - Converted USD; app changes per Arnav's mail of 25/11, not otherwise logged here) the report is "largely
+in line". Two points, **no code for either**:
+
+- **95671** (COP): tile -315,492,521 COP / -108,583.68 USD, her FBL3N 2,516,920,499 COP / 685,811.27 USD. The tile
+  equals the ledger three ways (FY 2025 opening + movements; the FY 2026 carry-forward; all COP documents of all
+  years from `export_4` - `export_5`). FBL3N's line-item total is 2,832,413,020 COP / 794,394.95 USD above the
+  ledger. **Checked in OCD 500 on 30/11/26** (screenshots in `evidence/2026-11-30_OCD_*.jpg`): FAGLB03 95671 /
+  OVL / 2025 / 0L in COP = carry-forward 19,661,932,111, period 12 cumulative -315,492,521. `FBL3N` redirects to
+  FAGLL03 here; open items at key date 31.03.2026 = 1,026 items, G/L view and Entry view both COP -315,492,521 /
+  USD -108,583.68; no parked or noted items. **The whole difference is one document in OVL: 1325000001**, type CL
+  "Colombia Doc Transfer", posting date 31.01.2026, reference `OVC/001/2026`, created by SAP_JV on 14.10.2026 via
+  SE38 - it books company code OVC's January 2026 bank movements into OVL (95671 against 200355) and nets
+  USD -794,394.95 / COP -2,832,413,020 on 95671. Her FBL3N figure is the OVL balance without it (31.12.2025
+  balance 679,951.47 + the six other Jan-Mar documents 5,859.80 = 685,811.27). The tile is right for the data in
+  OCD; whether that document should be in OVL's books is FI's / the JV team's call (looks like a DEV test run of
+  the transfer program, not confirmed). The sister G/Ls 956711 / 956712 exist only in OVC and are not the cause.
+  **OVC** (ONGC Videsh Ltd-Colombia) is a separate company code in COP on a calendar year; 95671 exists there too
+  (FY 2026 carry-forward -149,480,649,550 COP). ISSUES #16.
+- **96488**: *G/L House Bank Account* shows `96488` because that is the account ID in Manage Bank Accounts (one BAM
+  row, proven by the 16/11 extraction). **Checked in OCD on 30/11/26**, SE16N T012K: OVL / HB101 / account ID
+  `96488` / bank account 3220001 / USD, "SBI A/C: MYANMAR B-2 (14000003220001) USD". Master data, FI to correct;
+  same as ISSUES #15. ISSUES #17.
+
+She also asks for TASA Recon, Subsidiaries Loan Schedule and Provisional Capex to be released for testing once
+these two are closed.
+
 ## Status 18/11/26
 
 Second testing mail (Khyati, 18/11/26, key date 31.03.2026, `original/Bank_Statement_FIORI_Updates_2026-11-18.xlsx`):

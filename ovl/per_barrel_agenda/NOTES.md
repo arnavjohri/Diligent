@@ -243,3 +243,23 @@ top - all 335 lines of the 10/11 source with `//` in front, two blank lines, the
 source. The repo copy carries the same block (690 lines) so that a later paste does not drop it.
 A further change goes into the active part only; do not comment the whole object out a second time.
 
+## History of saves (30/11/26, OCDK920486)
+`ZFI_AGENDA` keeps only the last save per project. Since 30/11 every year / period set is also kept in
+`ZFI_PBA_HIST` by `ZCL_PBA_HIST=>capture` (report `ZFI_PBA_HIST_CAPTURE`), and the table function reads
+both. ZFI_PL itself is unchanged, so **a save reaches history only when the capture runs** - schedule
+`ZFI_PBA_HIST_CAPTURE` daily in SM36 after import (not yet done in OCD), and run it once by hand right
+after import. The 30/11 sources were built in another session and are not in this repo.
+
+## Readiness 02/12/26 (Khyati's observations of 01/12/26)
+- **Which ZFI_PL button saves:** only *Reports > Producing Projects > Profitability Analysis* (`PRO_AN`,
+  screen 0501, Execute = save, `MODIFY zfi_agenda` in `USER_COMMAND_0501`). *Per Barrel Analysis* and
+  *Per Barrel Report* only display. Company, project, year / period and comparison 1 are mandatory.
+- **Yellow cells** are projects with no FY 2025-26 ANNUAL save in OCD, because their year-end inputs
+  are pending (BC-10 shown *Pending* in Pending Inputs Report). GPOC ANNUAL runs but has no quantity
+  (per-bbl equals the amount) - do not save it until the quantity input exists. In PRD the cells fill
+  when finance runs Profitability Analysis per project after the inputs are approved, then the capture.
+- **Red cell (Vankorneft)** fixed in OCD 02/12: Profitability Analysis OVVL / VANKOR 2025 ANNUAL against
+  2024 ANNUAL, capture 1 set / 99 rows; tile oil 51.91 / DD&A 5.99 / profit 14.34 = ZFI_PL.
+- `ZFI_AGENDA` still holds two zero-value VANKOR rows *CHANGE IN INVENTORIES* (A2 / A3, 2023 ANNUAL /
+  2023 9M) from an old ZFI_PL text; ZFI_PL never deletes lines it no longer prints. No effect on figures.
+

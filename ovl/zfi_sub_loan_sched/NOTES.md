@@ -5,6 +5,27 @@ activated yet**. The queries in `FSD/ZFI_SLDI_Assumptions_and_Queries.docx` were
 answer is an `ASSUMPTION:` line in the sources.
 **Requirement:** `docs/SAP_FIORI_-_Subsidiaries_Loan_and_Deemed_Investment_Schedule_-_Annual_FY26.xlsx`
 
+## Status 01/12/26 - tile created and tested (Claude, desktop control; Arnav: "Same as Bank Reval")
+
+- **Tile:** Launchpad Designer, client 500 (CUST), catalog `ZZ1_BANKREVAL_REPORT` ("Bank Revaluation Report").
+  Static tile **Subsidiaries Loan Schedule**, target URL
+  `#AnalyticQuery-analyze?bsa_query=2CZZ1_0R6A7YF63UIC&sap-app-origin-hint`. Semantic object
+  `SubLoanSchedule` / action `display` are stored but unused ("Use semantic object navigation" off), as on
+  the Per Barrel tile. Saved without a transport prompt. No target mapping created: the tile navigates by URL.
+- **Group:** added to `ZZ1_BANKREVAL_REPORT` ("Bank Reports").
+- **Not on a page.** This launchpad runs in spaces and pages. The Bank Revaluation tile is shown on page
+  `Z_FI_S_GR` (space "BANK REPORT"), which sits on SAP_GRC3's request OCDK920462. Arnav, 01/12/26: "leave
+  space for now". Until the tile is added there, it opens from the App Finder (search the title).
+- **Tested from the App Finder as SAP_ABAP, 01.04.2025 - 31.03.2026 - as on 24/11/26:**
+  - Loan: opening 2,234,863,836.91, additional funding 230,634,276.36.
+  - Interest: opening 422,303,968.81, interest recognised 114,360,603.07, repayment -1,620,095.73.
+  - Deemed: opening 20,277,777.07, additional funding 320,198,415.21, conversion to equity
+    -147,289,824.64, conversion to preference -37,626,953.00.
+  - The closing columns were cut off at the screen edge and were not read in full.
+  - Screenshot `evidence/2026-12-01_OCD_tile_Loan_Schedule_FY26.jpg`.
+- **Not checked:** a tester's user (authorisation, and whether their role carries the catalog).
+- Release mail to Khyati drafted 01/12/26 (reply on the bank reval thread), sending is Arnav's.
+
 ## Status 23/11/26 - built, active and published on OCD 500 (Claude, desktop control)
 
 Everything below exists in OCD client 500, package `ZFI_OTH`, workbench request **OCDK920552**
@@ -139,8 +160,9 @@ changed to net like the workbook (23/11/26 later, `ZFI_SLDI_load.txt`):**
    Carabobo Conversion to Equity in INR is -21,856,891.32 in SAP (rate 88.68) and 0 in the workbook, so the
    INR total of that column is -13,087,561,471.32 against -13,065,704,585.35. The USD side is equal. The
    workbook seems to leave Carabobo's INR out. Found on the one-tile check, 24/11/26.
-5. Tile: one tile on `2CZZ1_0R6A7YF63UIC` (`ZZ1_SLDI_SCHEDULE`); catalog / group assignment pending (Arnav to
-   name them). Transport of the queries themselves is a
+5. Tile: one tile on `2CZZ1_0R6A7YF63UIC` (`ZZ1_SLDI_SCHEDULE`); ~~catalog / group assignment pending (Arnav to
+   name them)~~ created 01/12/26 in catalog and group `ZZ1_BANKREVAL_REPORT`, see the top; adding it to page
+   `Z_FI_S_GR` is open. Transport of the queries themselves is a
    separate key-user step (they are not on OCDK920552).
 6. The ZIPs in this folder were **not** used; the system was built from `src/` by ADT. They predate the two cube
    changes - do not import them.

@@ -6,6 +6,44 @@ entries loaded; income and balance reconcile to the workbook to the cent (below)
 **Requirement:** `docs/TASA_Recon_Statement_AnnualFY26_v5.xlsx` (Arnav: "make this as a fiori tile
 also .. check if you can do this with the info provided").
 
+## Status 02/12/26 - three separate tiles (Khyati's mail of 01/12/26; Claude, desktop control)
+
+- **Tiles:** Launchpad Designer, client 500 (CUST), catalog `ZZ1_BANKREVAL_REPORT`, static tiles, same
+  pattern as the TASA Recon tile (URL navigation, no target mapping), all three added to group *Bank Reports*:
+  - **TASA Income** - `#AnalyticQuery-analyze?bsa_query=2CZZ1_MV4AETHIWQTD&sap-app-origin-hint`
+  - **TASA Customer Balances** - `#AnalyticQuery-analyze?bsa_query=2CZZ1_ZAS7W42BS1ZW&sap-app-origin-hint`
+  - **TASA Customer Ageing** - `#AnalyticQuery-analyze?bsa_query=2CZZ1_5FJ6YJM19FAS&sap-app-origin-hint`
+- **Queries changed (key-user, Custom Analytical Queries, republished; technical names unchanged):**
+  `ZZ1_TASA_BALANCE` - Display Result on Customer Category (grand total) and Customer (subtotal per
+  category), Net at Closing Rate 2 decimals; `ZZ1_TASA_AGING` - grand total + category subtotals;
+  `ZZ1_TASA_INCOME` - grand total. No cube or view changed, so nothing on OCDK920558 for this.
+- **Tested** at key date 31.03.2026 / FY 2025: totals equal the 24/11/26 reconciliation (ageing grand total
+  1 month 1,625,610.90, 2-3 months 2,041,786.03, 4-6 months 645,456.00). Screenshots
+  `evidence/2026-12-02_OCD_tile_TASA_*.jpg`.
+- Left as it was: the combined *TASA Recon Statement* tile; Closing Rate still shows 9 decimals.
+- Gateway feed errors "Item ID TASA_INCOME / TASA_AGING is already in use" appeared around the publish
+  (Eclipse feed reader); the queries published and run - no action taken.
+- PRD: tiles and key-user queries are client-500 content with no transport; they have to be recreated
+  (or moved by the key-user transport apps) in the target client.
+
+## Status 01/12/26 - tile created and tested (Claude, desktop control; Arnav: "Same as Bank Reval")
+
+- **Tile:** Launchpad Designer, client 500 (CUST), catalog `ZZ1_BANKREVAL_REPORT` ("Bank Revaluation Report").
+  Static tile **TASA Recon Statement**, target URL
+  `#AnalyticQuery-analyze?bsa_query=2CZZ1_G2YB45BIWRCW&sap-app-origin-hint`. Semantic object `TASARecon` /
+  action `display` are stored but unused ("Use semantic object navigation" off), as on the Per Barrel tile.
+  Saved without a transport prompt. No target mapping created: the tile navigates by URL.
+- **Group:** added to `ZZ1_BANKREVAL_REPORT` ("Bank Reports").
+- **Not on a page.** This launchpad runs in spaces and pages. The Bank Revaluation tile is shown on page
+  `Z_FI_S_GR` (space "BANK REPORT"), which sits on SAP_GRC3's request OCDK920462. Arnav, 01/12/26: "leave
+  space for now". Until the tile is added there, it opens from the App Finder (search the title).
+- **Tested from the App Finder as SAP_ABAP, key date 31.03.2026 - equal to the 24/11/26 reconciliation:**
+  income year to date 18,722,408.62 USD (TASA 18,722,409.34, Other -0.72); actual G/L INR 462,876,293.79;
+  reclassification 2,490,649.71 USD / 227,772,305.98 INR; ageing 1 month 1,625,610.90, 2-3 months
+  2,041,786.03, 4-6 months 645,456.00. Screenshot `evidence/2026-12-01_OCD_tile_TASA_Recon_keydate_2026-03-31.jpg`.
+- **Not checked:** a tester's user (authorisation, and whether their role carries the catalog).
+- Release mail to Khyati drafted 01/12/26 (reply on the bank reval thread), sending is Arnav's.
+
 ## Status 24/11/26 - what exists on OCD 500
 
 Package **`ZFI_TASA`** (new, HOME / ZOCD, not encapsulated), workbench request **OCDK920558**
@@ -84,8 +122,8 @@ first and rounds once; the workbook rounds each row and then adds. This is round
   `ZZ1_TASA_BALANCE` renders per customer as expected. The queries show no
   grand total row by default - *Totals* in the toolbar, or tick Display Result on the row fields.
 
-**Open:** the tile (catalog / group from Arnav), the questions below (defaults taken, each an
-`ASSUMPTION:` in the views).
+**Open:** ~~the tile (catalog / group from Arnav)~~ tile created 01/12/26, see the top; adding it to page
+`Z_FI_S_GR` is open. The questions below (defaults taken, each an `ASSUMPTION:` in the views).
 
 ## What the workbook is
 
