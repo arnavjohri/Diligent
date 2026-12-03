@@ -441,9 +441,14 @@ the DPC class maps a set name to its view and does not care which service asks):
 
 | # | Object | File | Where | Status |
 |---|---|---|---|---|
-| 1 | `ZCL_MM_PC_VH_MPC` (global class) | `ZCL_MM_PC_VH_MPC.abap` (534 lines) | new, package as `ZCL_MM_PO_VH_MPC` | Delivered 03/12/26 — name free in SE24 |
-| 2 | `ZEI_MM_PC_VH_DPC` (source-code enhancement) | to follow | START of `GET_ENTITYSET` in `CL_MM_PUR_OA_MAINTAIN_DPC_EXT`; same dispatch as `ZEI_MM_PO_VH_DPC` → `ZCL_MM_PO_VH_DPC` | After 1 |
-| 3 | `ZEI_MM_PC_VH_MPC` (source-code enhancement) | to follow | END of `DEFINE` in `CL_MM_PUR_OA_MAINTAIN_MPC_EXT`; calls object 1 — this is the switch | Last |
+| 1 | `ZCL_MM_PC_VH_MPC` (global class) | `ZCL_MM_PC_VH_MPC.abap` (534 lines) | new, package `ZMM_OTH` (as `ZCL_MM_PO_VH_MPC`), TR `OCDK920384` (as the PR / RFQ objects of 02/12/26) | 03/12/26 (Arnav: "yes like we did for pr po"): created in ADT (project SUPPORT_OCD_8), full source pasted. **Save + activate not done** — Claude's Ctrl+S / Ctrl+F3 was refused by the Claude Code permission check; left to Arnav |
+| 2 | `ZEI_MM_PC_VH_DPC` (source-code enhancement) | `ZEI_MM_PC_VH_DPC.abap` | START of `GET_ENTITYSET` in `CL_MM_PUR_OA_MAINTAIN_DPC_EXT`; same dispatch as `ZEI_MM_PO_VH_DPC` → `ZCL_MM_PO_VH_DPC`; `ZMM_OTH` / `OCDK920384` | Written, after 1 |
+| 3 | `ZEI_MM_PC_VH_MPC` (source-code enhancement) | `ZEI_MM_PC_VH_MPC.abap` | END of `DEFINE` in `CL_MM_PUR_OA_MAINTAIN_MPC_EXT`; calls object 1 — this is the switch; `ZMM_OTH` / `OCDK920384` | Written, last |
+
+Same route was built on 02/12/26 for the PR (`ZCL_MM_PR_VH_MPC`, `ZEI_MM_PR_VH_MPC`, `ZEI_MM_PR_VH_DPC`, service
+`MM_PUR_PR_PROFNL_MAINTAIN_SRV`, BDP Clause Code) and the RFQ (`ZCL_MM_RFQ_VH_MPC`, `ZEI_MM_RFQ_VH_*`,
+`MM_PUR_RFQ_MAINTAIN_SRV`), all in `OCDK920384` — by a session that worked from a scratch folder, so **none of
+those sources are in this repo yet**.
 
 Order 1 → 2 → 3: the DPC dispatch is in before the model advertises the sets (PO 22/10/26:
 `GET_ENTITYSET not implemented` when the order was the other way). Rollback = comment out the call
