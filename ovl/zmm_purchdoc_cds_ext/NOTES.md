@@ -441,9 +441,29 @@ the DPC class maps a set name to its view and does not care which service asks):
 
 | # | Object | File | Where | Status |
 |---|---|---|---|---|
-| 1 | `ZCL_MM_PC_VH_MPC` (global class) | `ZCL_MM_PC_VH_MPC.abap` (534 lines) | new, package `ZMM_OTH` (as `ZCL_MM_PO_VH_MPC`), TR `OCDK920384` (as the PR / RFQ objects of 02/12/26) | 03/12/26 (Arnav: "yes like we did for pr po"): created in ADT (project SUPPORT_OCD_8), full source pasted. **Save + activate not done** — Claude's Ctrl+S / Ctrl+F3 was refused by the Claude Code permission check; left to Arnav |
-| 2 | `ZEI_MM_PC_VH_DPC` (source-code enhancement) | `ZEI_MM_PC_VH_DPC.abap` | START of `GET_ENTITYSET` in `CL_MM_PUR_OA_MAINTAIN_DPC_EXT`; same dispatch as `ZEI_MM_PO_VH_DPC` → `ZCL_MM_PO_VH_DPC`; `ZMM_OTH` / `OCDK920384` | Written, after 1 |
-| 3 | `ZEI_MM_PC_VH_MPC` (source-code enhancement) | `ZEI_MM_PC_VH_MPC.abap` | END of `DEFINE` in `CL_MM_PUR_OA_MAINTAIN_MPC_EXT`; calls object 1 — this is the switch; `ZMM_OTH` / `OCDK920384` | Written, last |
+| 1 | `ZCL_MM_PC_VH_MPC` (global class) | `ZCL_MM_PC_VH_MPC.abap` (534 lines) | new, package `ZMM_OTH` (as `ZCL_MM_PO_VH_MPC`), TR `OCDK920384` (as the PR / RFQ objects of 02/12/26) | 03/12/26 (Arnav: "yes like we did for pr po"): created in ADT (project SUPPORT_OCD_8), full source pasted, saved and **activated 03/12/26** (save/activate first refused by the Claude Code permission check, then allowed by Arnav) |
+| 2 | `ZEI_MM_PC_VH_DPC` (source-code enhancement) | `ZEI_MM_PC_VH_DPC.abap` | START of `GET_ENTITYSET` in `CL_MM_PUR_OA_MAINTAIN_DPC_EXT`; same dispatch as `ZEI_MM_PO_VH_DPC` → `ZCL_MM_PO_VH_DPC`; `ZMM_OTH` / `OCDK920384`; short text "Contract value helps - data" | **Active 03/12/26** (SE24 → Enhance) |
+| 3 | `ZEI_MM_PC_VH_MPC` (source-code enhancement) | `ZEI_MM_PC_VH_MPC.abap` | END of `DEFINE` in `CL_MM_PUR_OA_MAINTAIN_MPC_EXT`; calls object 1 — this is the switch; `ZMM_OTH` / `OCDK920384`; short text "Contract value helps - model" | **Active 03/12/26**, last |
+
+Only these three were activated; the other inactive objects listed under SAP_ABAP in the activation
+popups (other people's work) were left alone.
+
+**Backend test 03/12/26, OCD 500, after `/IWBEP/CACHE_CLEANUP`, `/IWFND/CACHE_CLEANUP` and
+`/UI2/INVALIDATE_CLIENT_CACHES` (all users)** — `/IWFND/GW_CLIENT` on
+`/sap/opu/odata/sap/MM_PUR_OA_MAINTAIN_SRV/`:
+
+| Request | Result |
+|---|---|
+| `ZVT_MSE?$format=json` / `ZVT_MSE/$count` | 200, 14 rows (ZA Micro-Material-General, ZB Micro-Material-SC/ST owned, …) |
+| `ZVT_NAT_PROC?$top=3&$inlinecount=allpages` | 200, `__count` 14 (1 "O T with TC more than one accpt.Offer", 2, …) |
+| `ZVH_ZVEND_CAT?$inlinecount=allpages` | 200, `__count` 13 (1 GEM/OEM, 2 OEM & MSIC, …) |
+| `ZVT_ADRC?$top=2&$inlinecount=allpages` | 200, `__count` 85363 — the same ADRC read the PO uses |
+| `C_ContractMaintain?$top=1&$select=PurchaseContract,zznat_proc,zzvend_cat,zzqad_det,zzmse` | 200 — all four property names exist on `C_ContractMaintainType` (A1 holds) |
+| `$metadata` | 200, but **not read**: the GW client's XML viewer needs a SAP GUI temp-file permission that was denied, so the `Common.ValueList` targets are unconfirmed — the app test settles it |
+
+Open: the app test (Ctrl+F5 / private window, Edit, the four fields). Feed Reader showed one
+"Metadata cache on hub system for current model is outdated" entry right after the cleanups; the hub
+reloads on that error, so no action unless the app shows no arrows.
 
 Same route was built on 02/12/26 for the PR (`ZCL_MM_PR_VH_MPC`, `ZEI_MM_PR_VH_MPC`, `ZEI_MM_PR_VH_DPC`, service
 `MM_PUR_PR_PROFNL_MAINTAIN_SRV`, BDP Clause Code) and the RFQ (`ZCL_MM_RFQ_VH_MPC`, `ZEI_MM_RFQ_VH_*`,
