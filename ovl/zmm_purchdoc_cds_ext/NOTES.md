@@ -433,7 +433,7 @@ at the top, exactly as the PO's. Annotation model `MM_PUR_OA_MAINTAIN_ANNO_MDL` 
 | `zznat_proc` | Tender Process | `ZNAT_PROC` via `ZI_NAT_PROC_VH` | `ZVT_NAT_PROC` | dropdown |
 | `zzvend_cat` | Vendor Category | domain `ZVEND_CAT` via `ZI_DOM_FIXVAL_VH` | `ZVH_ZVEND_CAT` | dropdown |
 | `zzqad_det` | QAD Department | ADRC via `ZI_ADRC_VH` | `ZVT_ADRC` | dialog |
-| `zzcpo`, `zzindper` | Cont Per / Ind per for cur PO | PA0002 via `ZI_PERNR_VH` | `ZVT_PERNR` | dialog — **off** (`GC_WITH_PERNR`, HR decision as on the PO) |
+| `zzcpo`, `zzindper` | Cont Per / Ind per for cur PO | PA0002 via `ZI_PERNR_VH` | `ZVT_PERNR` | dialog — **on since 03/12/26** (Arnav's decision; was off pending HR). Columns as the GUI F4 (below) |
 | `zzmse` | For MSE | `ZMSE_EKKO` via `ZI_MSE_VH` | `ZVT_MSE` | dropdown |
 
 **Objects — no new CDS, no new DPC class** (the views and `ZCL_MM_PO_VH_DPC` already serve the PO;
@@ -447,6 +447,28 @@ the DPC class maps a set name to its view and does not care which service asks):
 
 Only these three were activated; the other inactive objects listed under SAP_ABAP in the activation
 popups (other people's work) were left alone.
+
+**Contact Person / Indenting Person switched on, 03/12/26** (Arnav: "Create them", then "I want it
+just like it shows in GUI"):
+
+| # | Object | Change | Status |
+|---|---|---|---|
+| 4 | `ZI_PERNR_VH` (DDL, SQL view `ZIPERNRVH`) | **New on OCD** — it had never been created there (SE11: "ZIPERNRVH does not exist"); `ZMM_OTH` / `OCDK920384`. Columns added: `Title` (`titel`), `ValidFrom` / `ValidTo` (`begda` / `endda`); `sprps = ''` so one row per personnel number | Active 03/12/26 (warnings only) |
+| 1 | `ZCL_MM_PC_VH_MPC` (534 → 613 lines) | `GC_WITH_PERNR` = `abap_true`; `CREATE_PERNR_TYPE` + Title / ValidFrom / ValidTo (dates `Edm.DateTime`, `display-format` Date); `ANNOTATE_VALUE_LIST` + optional `IT_VH_COLUMNS` — one ValueList parameter per column in the given order, the key in/out, the rest display-only | Active 03/12/26 |
+
+GUI F4 on these fields = data element `PERSNO` → collective search help `PREM` (exit
+`HRMC_PREM_EXIT_A`), first tab `PREMN` "Last name - First name" (selection method `M_PREMN`). Its hit
+list, read in SE11 03/12/26: Last name, First name, Title, Date of birth, Personnel no., Start date,
+End date; search fields `NCHMC` / `VNAMC` (upper-case last / first name). The Fiori dialog has the same
+columns in the same order **except Date of birth**, left out on purpose: the GUI shows it only after the
+HR authorisation check in the exit, this view has none. Adding it back = `gbdat as BirthDate` in the
+view, a property in `CREATE_PERNR_TYPE`, one `APPEND` in block 4. Known differences from the GUI: no HR
+authorisation check at all (`#NOT_REQUIRED`); current PA0002 record only (the GUI lists every period);
+the Fiori filter is case-sensitive (`LIKE` on `LASTNAME`), the GUI searches the upper-case match codes.
+
+Test 03/12/26 after the three cleanups: `ZVT_PERNR?$top=2&$inlinecount=allpages&$select=PersonnelNumber,Title,ValidFrom,ValidTo`
+→ 200, `__count` 73321, dates as `/Date(…)/` (end 31.12.9999); `C_ContractMaintain?$select=zzcpo,zzindper`
+→ 200, both properties exist and hold 8-digit personnel numbers. Names deliberately not displayed in the test.
 
 **Backend test 03/12/26, OCD 500, after `/IWBEP/CACHE_CLEANUP`, `/IWFND/CACHE_CLEANUP` and
 `/UI2/INVALIDATE_CLIENT_CACHES` (all users)** — `/IWFND/GW_CLIENT` on

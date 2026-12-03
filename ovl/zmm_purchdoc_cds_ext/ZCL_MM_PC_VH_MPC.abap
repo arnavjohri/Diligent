@@ -35,8 +35,8 @@
 *   zznat_proc  Tender Process    table ZNAT_PROC   dropdown
 *   zzvend_cat  Vendor Category   domain ZVEND_CAT  dropdown
 *   zzqad_det   QAD Department    ADRC (ADMC)       dialog
-*   zzcpo       Contact person    PA0002            dialog - off, GC_WITH_PERNR
-*   zzindper    Indenting person  PA0002            dialog - off, GC_WITH_PERNR
+*   zzcpo       Contact person    PA0002            dialog - GC_WITH_PERNR, on 03/12/26
+*   zzindper    Indenting person  PA0002            dialog - GC_WITH_PERNR, on 03/12/26
 *   zzmse       For MSE           table ZMSE_EKKO   dropdown
 *
 * Nothing here can break the contract service: every block is inside
@@ -54,12 +54,12 @@
 *   named them on the PO. If one field shows no F4 while the others do,
 *   read its name in $metadata and correct the literal in its block.
 * ASSUMPTION A2: SQL views ZIDOMFIXVALVH, ZINATPROCVH, ZIADRCVH, ZIMSEVH
-*   (all serve the PO today) and ZIPERNRVH (not checked), with the
-*   columns the PO class binds.
+*   (all serve the PO today) and ZIPERNRVH (ZI_PERNR_VH, created on OCD
+*   03/12/26), with the columns the PO class binds.
 * ASSUMPTION A3: the Common vocabulary is already referenced by SAP's
 *   model (its own fields carry Common.ValueList); none is created here.
-* Pending decision (functional lead / HR): ZVT_PERNR (employee names
-*   visible to contract users?). Off until then, as on the PO.
+* Decision 03/12/26 (Arnav): ZVT_PERNR on - employee names visible to
+*   contract users without an HR authorisation check; Venkat informed.
 *----------------------------------------------------------------------*
 CLASS zcl_mm_pc_vh_mpc DEFINITION
   PUBLIC
@@ -83,7 +83,10 @@ CLASS zcl_mm_pc_vh_mpc DEFINITION
       ty_field30 TYPE c LENGTH 30.     "ABAP field names into the MED API
 
     CONSTANTS:
-      gc_with_pernr       TYPE abap_bool VALUE abap_false,  "ZVT_PERNR: on once HR has agreed
+*BOC By SAP_ABAP on 03/12/26
+*      gc_with_pernr       TYPE abap_bool VALUE abap_false,  "ZVT_PERNR: on once HR has agreed
+      gc_with_pernr       TYPE abap_bool VALUE abap_true,   "ZVT_PERNR on - Arnav, 03/12/26
+*EOC By SAP_ABAP on 03/12/26
       gc_ctr_entity_type  TYPE string VALUE 'C_ContractMaintainType',    "VOCAN target
       gc_common           TYPE string VALUE 'com.sap.vocabularies.Common.v1',
       gc_schema_namespace TYPE string VALUE 'MM_PUR_OA_MAINTAIN_SRV'.
@@ -176,6 +179,9 @@ CLASS zcl_mm_pc_vh_mpc DEFINITION
         iv_vh_key       TYPE string        "key property of that set
         iv_vh_text      TYPE string OPTIONAL   "its description property, if any
         iv_dropdown     TYPE abap_bool DEFAULT abap_false   "dropdown instead of dialog
+*BOC By SAP_ABAP on 03/12/26
+        it_vh_columns   TYPE string_table OPTIONAL   "dialog columns, in order; key = in/out
+*EOC By SAP_ABAP on 03/12/26
       RAISING
         /iwbep/cx_mgw_med_exception.
 ENDCLASS.
@@ -269,26 +275,54 @@ CLASS zcl_mm_pc_vh_mpc IMPLEMENTATION.
     ENDIF.
 
     " 4. Contact person / Indenting person - PA0002 through ZI_PERNR_VH,
-    "    dialog; one set, two fields. Off until HR agrees (GC_WITH_PERNR).
+    "    dialog; one set, two fields. On since 03/12/26 (GC_WITH_PERNR).
     IF gc_with_pernr = abap_true AND structure_exists( 'ZIPERNRVH' ) = abap_true.
       TRY.
           lo_vh_type = create_pernr_type( io_model ).
           lo_entity_set = lo_vh_type->create_entity_set( 'ZVT_PERNR' ).
           set_vh_set_flags( lo_entity_set ).
+*BOC By SAP_ABAP on 03/12/26
+*         annotate_value_list( io_vocan_model  = io_vocan_model
+*                              io_ctr_property = lo_ctr_type->get_property( 'zzcpo' )
+*                              iv_property     = 'zzcpo'
+*                              iv_label        = 'Contact Person'
+*                              iv_vh_set       = 'ZVT_PERNR'
+*                              iv_vh_key       = 'PersonnelNumber'
+*                              iv_vh_text      = 'EmployeeName' ).
+*         annotate_value_list( io_vocan_model  = io_vocan_model
+*                              io_ctr_property = lo_ctr_type->get_property( 'zzindper' )
+*                              iv_property     = 'zzindper'
+*                              iv_label        = 'Indenting Person'
+*                              iv_vh_set       = 'ZVT_PERNR'
+*                              iv_vh_key       = 'PersonnelNumber'
+*                              iv_vh_text      = 'EmployeeName' ).
+          " Dialog columns as in the GUI F4 (search help PREM, tab PREMN
+          " "Last name - First name"); its date of birth is left out - the
+          " GUI shows it only after the HR authorisation check.
+          DATA lt_pernr_cols TYPE string_table.
+          APPEND `LastName`        TO lt_pernr_cols.
+          APPEND `FirstName`       TO lt_pernr_cols.
+          APPEND `Title`           TO lt_pernr_cols.
+          APPEND `PersonnelNumber` TO lt_pernr_cols.
+          APPEND `ValidFrom`       TO lt_pernr_cols.
+          APPEND `ValidTo`         TO lt_pernr_cols.
           annotate_value_list( io_vocan_model  = io_vocan_model
                                io_ctr_property = lo_ctr_type->get_property( 'zzcpo' )
                                iv_property     = 'zzcpo'
                                iv_label        = 'Contact Person'
                                iv_vh_set       = 'ZVT_PERNR'
                                iv_vh_key       = 'PersonnelNumber'
-                               iv_vh_text      = 'EmployeeName' ).
+                               iv_vh_text      = 'EmployeeName'
+                               it_vh_columns   = lt_pernr_cols ).
           annotate_value_list( io_vocan_model  = io_vocan_model
                                io_ctr_property = lo_ctr_type->get_property( 'zzindper' )
                                iv_property     = 'zzindper'
                                iv_label        = 'Indenting Person'
                                iv_vh_set       = 'ZVT_PERNR'
                                iv_vh_key       = 'PersonnelNumber'
-                               iv_vh_text      = 'EmployeeName' ).
+                               iv_vh_text      = 'EmployeeName'
+                               it_vh_columns   = lt_pernr_cols ).
+*EOC By SAP_ABAP on 03/12/26
         CATCH cx_root INTO DATA(lx_pernr).
           gv_last_error = |{ gv_last_error }zzcpo/zzindper: { lx_pernr->get_text( ) }; |.
       ENDTRY.
@@ -423,6 +457,30 @@ CLASS zcl_mm_pc_vh_mpc IMPLEMENTATION.
       )->/iwbep/if_mgw_odata_annotatabl~create_annotation( 'sap'
       )->add( iv_key = 'label' iv_value = 'First Name' ).
 
+*BOC By SAP_ABAP on 03/12/26
+    " Further columns of the GUI F4 (PREMN): Title, Start / End date of
+    " the PA0002 record. Dates as Edm.DateTime + display-format Date, the
+    " way SEGW types a DATS field, so the dialog shows them formatted.
+    add_property( io_entity_type = ro_entity_type iv_name = 'Title' iv_field = 'TITLE'
+                  iv_length = 15
+      )->/iwbep/if_mgw_odata_annotatabl~create_annotation( 'sap'
+      )->add( iv_key = 'label' iv_value = 'Title' ).
+
+    DATA(lo_from) = add_property( io_entity_type = ro_entity_type iv_name = 'ValidFrom'
+                                  iv_field = 'VALIDFROM' ).
+    lo_from->set_type_edm_datetime( ).
+    DATA(lo_from_anno) = lo_from->/iwbep/if_mgw_odata_annotatabl~create_annotation( 'sap' ).
+    lo_from_anno->add( iv_key = 'label'          iv_value = 'Start Date' ).
+    lo_from_anno->add( iv_key = 'display-format' iv_value = 'Date' ).
+
+    DATA(lo_to) = add_property( io_entity_type = ro_entity_type iv_name = 'ValidTo'
+                                iv_field = 'VALIDTO' ).
+    lo_to->set_type_edm_datetime( ).
+    DATA(lo_to_anno) = lo_to->/iwbep/if_mgw_odata_annotatabl~create_annotation( 'sap' ).
+    lo_to_anno->add( iv_key = 'label'          iv_value = 'End Date' ).
+    lo_to_anno->add( iv_key = 'display-format' iv_value = 'Date' ).
+*EOC By SAP_ABAP on 03/12/26
+
     add_property( io_entity_type = ro_entity_type iv_name = 'EmployeeName' iv_field = 'EMPLOYEENAME'
       )->/iwbep/if_mgw_odata_annotatabl~create_annotation( 'sap'
       )->add( iv_key = 'label' iv_value = 'Name' ).
@@ -513,6 +571,24 @@ CLASS zcl_mm_pc_vh_mpc IMPLEMENTATION.
 
     DATA(lo_parameters) = lo_record->create_property( 'Parameters' )->create_collection( ).
 
+*BOC By SAP_ABAP on 03/12/26
+    " Columns given (Contact / Indenting person, as the GUI F4): one
+    " parameter per column in that order - the key is the in/out one,
+    " every other column display only. IV_VH_TEXT is not used then.
+    IF it_vh_columns IS NOT INITIAL.
+      LOOP AT it_vh_columns INTO DATA(lv_vh_column).
+        IF lv_vh_column = iv_vh_key.
+          DATA(lo_col) = lo_parameters->create_record( |{ gc_common }.ValueListParameterInOut| ).
+          lo_col->create_property( 'LocalDataProperty'
+            )->create_simple_value( )->set_property_path( iv_property ).
+        ELSE.
+          lo_col = lo_parameters->create_record( |{ gc_common }.ValueListParameterDisplayOnly| ).
+        ENDIF.
+        lo_col->create_property( 'ValueListProperty'
+          )->create_simple_value( )->set_string( lv_vh_column ).
+      ENDLOOP.
+    ELSE.
+*EOC By SAP_ABAP on 03/12/26
     " In/out: contract field <-> key of the value help
     DATA(lo_param) = lo_parameters->create_record( |{ gc_common }.ValueListParameterInOut| ).
     lo_param->create_property( 'LocalDataProperty' )->create_simple_value( )->set_property_path( iv_property ).
@@ -523,6 +599,9 @@ CLASS zcl_mm_pc_vh_mpc IMPLEMENTATION.
       lo_param = lo_parameters->create_record( |{ gc_common }.ValueListParameterDisplayOnly| ).
       lo_param->create_property( 'ValueListProperty' )->create_simple_value( )->set_string( iv_vh_text ).
     ENDIF.
+*BOC By SAP_ABAP on 03/12/26
+    ENDIF.
+*EOC By SAP_ABAP on 03/12/26
 
     " 3. Text arrangement of the contract field: key and description
     "    together, key first, as in the GUI popup
