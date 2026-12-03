@@ -411,6 +411,55 @@ DOMAINVALUETEXT VALUEPOSITION`; A3 Common vocabulary already referenced by SAP's
 the view is widened again, one set serves every fixed-value field, one `annotate_value_list` call
 per field. `fixed-values` renders a dropdown; `standard` would open the dialog.
 
+## Purchase contract — same enhancement route, 03/12/26
+
+Request: Venkat, mail 03/12/26 15:27 "purchase contract Fiori app- Dropdown values" — F4 on the
+custom header fields of the contract app (`customPurchaseContract-display`, entity `C_ContractMaintain`).
+
+**Service, read in SAP 03/12/26 (OCD 500):** standard SEGW referenced-data-source project
+`MM_PUR_OA_MAINTAIN`, service `MM_PUR_OA_MAINTAIN_SRV` v0001 (`/IWBEP/I_MGW_SRH` →
+`CL_MM_PUR_OA_MAINTAIN_DPC_EXT`), model `MM_PUR_OA_MAINTAIN_MDL` (`/IWBEP/I_MGW_OHD` →
+`CL_MM_PUR_OA_MAINTAIN_MPC_EXT`), hub alias `ZMM_PUR_OA_MAINTAIN_SRV_0001` (same pattern as the PO
+alias). SE24: the MPC_EXT redefines `DEFINE` (333 lines; reads the header through
+`GC_C_CONTRACTMAINTAINTYPE`, comment "C_ContractMaintainType"; passes `iv_namespace =
+'MM_PUR_OA_MAINTAIN_SRV'` to the flex metadata API; no enhancement at its end yet). The DPC_EXT
+redefines `/IWBEP/IF_MGW_APPL_SRV_RUNTIME~GET_ENTITYSET` with `INCLUDE mm_pur_odata_check_entity`
+at the top, exactly as the PO's. Annotation model `MM_PUR_OA_MAINTAIN_ANNO_MDL` exists (not opened).
+
+**Fields** (EKKO append, exposed by `ZC_CONTRACTMAINTAIN_EXT` under the lowercase names):
+
+| Property | Screen label | Source | Set | Kind |
+|---|---|---|---|---|
+| `zznat_proc` | Tender Process | `ZNAT_PROC` via `ZI_NAT_PROC_VH` | `ZVT_NAT_PROC` | dropdown |
+| `zzvend_cat` | Vendor Category | domain `ZVEND_CAT` via `ZI_DOM_FIXVAL_VH` | `ZVH_ZVEND_CAT` | dropdown |
+| `zzqad_det` | QAD Department | ADRC via `ZI_ADRC_VH` | `ZVT_ADRC` | dialog |
+| `zzcpo`, `zzindper` | Cont Per / Ind per for cur PO | PA0002 via `ZI_PERNR_VH` | `ZVT_PERNR` | dialog — **off** (`GC_WITH_PERNR`, HR decision as on the PO) |
+| `zzmse` | For MSE | `ZMSE_EKKO` via `ZI_MSE_VH` | `ZVT_MSE` | dropdown |
+
+**Objects — no new CDS, no new DPC class** (the views and `ZCL_MM_PO_VH_DPC` already serve the PO;
+the DPC class maps a set name to its view and does not care which service asks):
+
+| # | Object | File | Where | Status |
+|---|---|---|---|---|
+| 1 | `ZCL_MM_PC_VH_MPC` (global class) | `ZCL_MM_PC_VH_MPC.abap` (534 lines) | new, package as `ZCL_MM_PO_VH_MPC` | Delivered 03/12/26 — name free in SE24 |
+| 2 | `ZEI_MM_PC_VH_DPC` (source-code enhancement) | to follow | START of `GET_ENTITYSET` in `CL_MM_PUR_OA_MAINTAIN_DPC_EXT`; same dispatch as `ZEI_MM_PO_VH_DPC` → `ZCL_MM_PO_VH_DPC` | After 1 |
+| 3 | `ZEI_MM_PC_VH_MPC` (source-code enhancement) | to follow | END of `DEFINE` in `CL_MM_PUR_OA_MAINTAIN_MPC_EXT`; calls object 1 — this is the switch | Last |
+
+Order 1 → 2 → 3: the DPC dispatch is in before the model advertises the sets (PO 22/10/26:
+`GET_ENTITYSET not implemented` when the order was the other way). Rollback = comment out the call
+in object 3. After 3: `/IWFND/MAINT_SERVICE` → `ZMM_PUR_OA_MAINTAIN_SRV_0001` → Load Metadata,
+`/IWBEP/CACHE_CLEANUP`, `/IWFND/CACHE_CLEANUP`, `/UI2/INVALIDATE_CLIENT_CACHES`; `$metadata` has
+`ZVT_NAT_PROC`, `ZVH_ZVEND_CAT`, `ZVT_ADRC`, `ZVT_MSE` and `Common.ValueList` on
+`C_ContractMaintainType/zznat_proc` etc.; `/sap/opu/odata/sap/MM_PUR_OA_MAINTAIN_SRV/ZVT_MSE?$format=json`
+returns the 14 rows; then the app in a private window. A field with no arrow while the others have
+one: its property name differs (A1) — read it in `$metadata`. Nothing at all: `gv_last_error` of
+`ZCL_MM_PC_VH_MPC` in the debugger at the end of `add_value_helps`.
+
+**Drift found 03/12/26:** the repo copies of `ZCL_MM_PO_VH_MPC` (v15) and `ZCL_MM_PO_VH_DPC` (v5) are
+behind the system (v16 / v6, 02/12/26: For MSE block, `CREATE_MSE_TYPE`, `WHEN 'ZVT_MSE'`), and
+`ZI_MSE_VH` (SQL view `ZIMSEVH`, `MseCode` / `MseText`) is not in the repo. Nothing here edits them,
+but fresh copies are needed before either PO class is changed again.
+
 ## UI route — division of work, 22/10/26 (if the Fiori consultant takes it)
 
 A second OData service cannot be *assigned* as F4 to the existing field: Fiori Elements resolves
@@ -451,7 +500,8 @@ consultant available → UI route; many fields → enhancement route (one call p
 - **Which custom fields** the other 25 extensions expose (PO header is now known: 84 `zz*`/`z*`
   fields of the EKKO append, classic CI append, not Custom Fields app).
 - **The consumer** for PO: known since 22/10/26 — `MM_PUR_PO_MAINT_V2_SRV` (standard). Project type (SEGW
-  vs service binding) and whether the app is a Z copy still to be confirmed. PR / contract consumers unknown.
+  vs service binding) and whether the app is a Z copy still to be confirmed. Contract: known since
+  03/12/26 — `MM_PUR_OA_MAINTAIN_SRV` (section above). PR consumer unknown.
 - **Transport status**: released or not, and which systems it has reached.
 
 ## How it ships
