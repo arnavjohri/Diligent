@@ -2475,6 +2475,62 @@ CLASS ZCL_INV_UTILITY IMPLEMENTATION.
             ENDIF.
           ENDIF.
 
+*BOC By Arnav on 07/12/26
+* One account object per line. A line item is built from ONE of cost centre /
+* profit centre / WBS element (IF / ELSEIF chain under "* GLAccount" below),
+* but its amount is then looked up with all three. A line with two of them
+* filled got no amount and the document was parked out of balance without a
+* message (07/12/26: stray character in the WBS column of a profit centre
+* line). Such a line is now an error. Every line of the document is checked,
+* because <fs_data> is only the first line of it.
+          DATA: lv_obj_cnt TYPE i,
+                lv_obj_err TYPE abap_bool.
+          CLEAR lv_obj_err.
+          LOOP AT lt_data INTO DATA(ls_obj_chk).
+            CLEAR lv_obj_cnt.
+            IF ls_obj_chk-costcenter IS NOT INITIAL.
+              lv_obj_cnt = lv_obj_cnt + 1.
+            ENDIF.
+            IF ls_obj_chk-profitcent IS NOT INITIAL.
+              lv_obj_cnt = lv_obj_cnt + 1.
+            ENDIF.
+            IF ls_obj_chk-wbselement IS NOT INITIAL.
+              lv_obj_cnt = lv_obj_cnt + 1.
+            ENDIF.
+            IF lv_obj_cnt < 2.
+              CONTINUE.
+            ENDIF.
+            lv_obj_err = abap_true.
+            ls_message-line_no = ls_obj_chk-linenumber.
+            ls_message-line_id = ls_obj_chk-lineid.
+            ls_message-invoice_id = ls_obj_chk-documentid.
+            ls_message-status = 'Error'.
+            ls_message-code = '1'.
+            ls_message-message = 'Line Item &1: fill only one of Cost Center (&2),' &&
+                                 ' Profit Center (&3), WBS Element (&4)'.
+            REPLACE '&1' WITH ls_obj_chk-linenumber INTO ls_message-message.
+            REPLACE '&2' WITH ls_obj_chk-costcenter INTO ls_message-message.
+            REPLACE '&3' WITH ls_obj_chk-profitcent INTO ls_message-message.
+            REPLACE '&4' WITH ls_obj_chk-wbselement INTO ls_message-message.
+*           After an error the outer loop comes back to this document once per
+*           line, so a message already logged is not logged again.
+            READ TABLE lt_message TRANSPORTING NO FIELDS
+                 WITH KEY line_no    = ls_message-line_no
+                          invoice_id = ls_message-invoice_id
+                          message    = ls_message-message.
+            IF sy-subrc NE 0.
+              APPEND ls_message TO lt_message.
+              ev_errorcount = ev_errorcount + 1.
+            ENDIF.
+          ENDLOOP.
+          IF lv_obj_err = abap_true.
+            ev_status = 'E'.
+            <fs_data>-status = 'E'.
+            MODIFY ct_data FROM <fs_data> TRANSPORTING status WHERE documentid = <fs_data>-documentid.
+            CONTINUE.
+          ENDIF.
+*EOC By Arnav on 07/12/26
+
           "COPA and Coding Block validation
           DATA(lv_copa_cb) = abap_true.
           IF <fs_data>-zz1tailnumbermse IS NOT INITIAL.

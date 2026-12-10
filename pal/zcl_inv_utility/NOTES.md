@@ -13,6 +13,8 @@ the FI document check and maps its `RETURN` into the upload log.
 
 - `ZCL_INV_UTILITY.abap` — corrected class, whole (definition + implementation).
 - `original/ZCL_INV_UTILITY.abap` — as pasted into the session 12/10/26 (5367 lines).
+- `VALIDATE_INV_DATA_GL_patch_071226.md` — paste sheet for the 07/12/26 block (one account
+  object per line): anchors above / below and the block itself.
 
 ## Gotchas
 
@@ -38,6 +40,22 @@ the FI document check and maps its `RETURN` into the upload log.
   not touched.
 - `transform_inv_data_ar` writes the 0.07 fix for `gl_amt_loc_cur` into
   `amt_loc_curr` (customer field) instead of the GL field. Pre-existing, not touched.
+- **GL: one account object per line.** `validate_inv_data_gl` builds a line item from the
+  first filled of cost centre / profit centre / WBS (IF / ELSEIF under `* GLAccount`) and
+  then looks the amount up in the Excel rows with all three. A row with two of them filled
+  finds no amount and goes to the BAPI with 0.00. Since 07/12/26 such a row is a validation
+  error (block after `* Cost Center Validation`). The chain and the lookup are unchanged.
+- **GL: the balance check is on the Excel rows, before the build.** Nothing adds up the
+  built `lt_curr_amt`. The document is sent as a park request (`doc_status = '2'`,
+  `bus_act = 'RFBV'`), and `ZFM_INV_DOC_CHECK` returned no balance error for a document
+  whose built lines did not balance (07/12/26 case). Its source is not in the repo.
+- **GL: `<fs_data>` loops over lines, not documents.** A document leaves `lt_data_copy`
+  only after it was built (`DELETE lt_data_copy WHERE documentid`). After any error the
+  loop therefore comes back to the same document once per line (read from the code, not
+  seen in a run), so a check that logs per line must not log twice - the 07/12/26 block
+  reads `lt_message` before it appends.
+- The class has 88 lines over 120 characters. Do not paste the whole class in SE24 / SE38;
+  paste the changed block (patch sheet) or use ADT source view.
 
 ## Shipping: PASTE
 
