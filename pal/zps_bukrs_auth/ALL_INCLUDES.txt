@@ -1,0 +1,199 @@
+PS COMPANY CODE AUTHORIZATION - DS4 - TRANSPORT DS4K910200 - PACKAGE ZABAP
+
+CMOD > ZPSBUKRS > Components > double-click exit > double-click INCLUDE line
+Enter on warning > Yes > paste > check > activate the include.
+ZXCN1U05 already exists: delete everything in it before pasting.
+Copy only the code between the ===== lines.
+DO NOT activate CMOD project ZPSBUKRS until security has added the roles.
+Leave EXIT_SAPDBPSJ_001 and the other EXIT_SAPLKAEP_* exits empty.
+
+
+===== 1 of 8: ZXCN1U05  (EXIT_SAPLCNAU_001) =====
+
+*----------------------------------------------------------------------*
+* Include     : ZXCN1U05
+* Exit        : EXIT_SAPLCNAU_001  (enhancement CNEX0002)
+* Created by  : Arnav Johri                    Date : 20.12.2026
+* Purpose     : Company code check on the project definition in CJ20N.
+*               Object Z_PS_BUKRS, fields BUKRS and ACTVT.
+*----------------------------------------------------------------------*
+*BOC By Arnav on 20/12/26
+* SAP_X_ACTVT = 'X' means authorized, blank means blocked (SMOD doc).
+  DATA lv_actvt TYPE activ_auth.
+
+  sap_x_actvt = 'X'.
+
+* Scope is CJ20N only. Every other caller keeps the standard result.
+* A blank company code (new object, not filled yet) is not checked.
+  IF sy-tcode = 'CJ20N' AND sap_proj-vbukr IS NOT INITIAL.
+
+* ASSUMPTION: any activity other than create or display is a change
+    CASE sap_actvt.
+      WHEN '01' OR '03'.
+        lv_actvt = sap_actvt.
+      WHEN OTHERS.
+        lv_actvt = '02'.
+    ENDCASE.
+
+    AUTHORITY-CHECK OBJECT 'Z_PS_BUKRS'
+      ID 'BUKRS' FIELD sap_proj-vbukr
+      ID 'ACTVT' FIELD lv_actvt.
+    IF sy-subrc <> 0.
+      CLEAR sap_x_actvt.
+    ENDIF.
+  ENDIF.
+*EOC By Arnav on 20/12/26
+
+
+===== 2 of 8: ZXCN1U06  (EXIT_SAPLCNAU_002) =====
+
+*----------------------------------------------------------------------*
+* Include     : ZXCN1U06
+* Exit        : EXIT_SAPLCNAU_002  (enhancement CNEX0002)
+* Created by  : Arnav Johri                    Date : 20.12.2026
+* Purpose     : Company code check on the WBS element in CJ20N.
+*               Object Z_PS_BUKRS, fields BUKRS and ACTVT.
+*----------------------------------------------------------------------*
+*BOC By Arnav on 20/12/26
+* SAP_X_ACTVT = 'X' means authorized, blank means blocked (SMOD doc).
+  DATA lv_actvt TYPE activ_auth.
+
+  sap_x_actvt = 'X'.
+
+* Scope is CJ20N only. Every other caller keeps the standard result.
+* A blank company code (new object, not filled yet) is not checked.
+  IF sy-tcode = 'CJ20N' AND sap_prps-pbukr IS NOT INITIAL.
+
+* ASSUMPTION: any activity other than create or display is a change
+    CASE sap_actvt.
+      WHEN '01' OR '03'.
+        lv_actvt = sap_actvt.
+      WHEN OTHERS.
+        lv_actvt = '02'.
+    ENDCASE.
+
+    AUTHORITY-CHECK OBJECT 'Z_PS_BUKRS'
+      ID 'BUKRS' FIELD sap_prps-pbukr
+      ID 'ACTVT' FIELD lv_actvt.
+    IF sy-subrc <> 0.
+      CLEAR sap_x_actvt.
+    ENDIF.
+  ENDIF.
+*EOC By Arnav on 20/12/26
+
+
+===== 3 of 8: ZXCN1U07  (EXIT_SAPLCNAU_003) =====
+
+*----------------------------------------------------------------------*
+* Include     : ZXCN1U07
+* Exit        : EXIT_SAPLCNAU_003  (enhancement CNEX0002)
+* Created by  : Arnav Johri                    Date : 20.12.2026
+* Purpose     : No extra check on the network header.
+*               Must still return 'X': once CNEX0002 is active, a blank
+*               return value means not authorized.
+*----------------------------------------------------------------------*
+*BOC By Arnav on 20/12/26
+  sap_x_actvt = 'X'.
+*EOC By Arnav on 20/12/26
+
+
+===== 4 of 8: ZXCN1U08  (EXIT_SAPLCNAU_004) =====
+
+*----------------------------------------------------------------------*
+* Include     : ZXCN1U08
+* Exit        : EXIT_SAPLCNAU_004  (enhancement CNEX0002)
+* Created by  : Arnav Johri                    Date : 20.12.2026
+* Purpose     : No extra check on the network activity.
+*               Must still return 'X': once CNEX0002 is active, a blank
+*               return value means not authorized.
+*----------------------------------------------------------------------*
+*BOC By Arnav on 20/12/26
+  sap_x_actvt = 'X'.
+*EOC By Arnav on 20/12/26
+
+
+===== 5 of 8: ZXCN1U09  (EXIT_SAPLCNAU_005) =====
+
+*----------------------------------------------------------------------*
+* Include     : ZXCN1U09
+* Exit        : EXIT_SAPLCNAU_005  (enhancement CNEX0002)
+* Created by  : Arnav Johri                    Date : 20.12.2026
+* Purpose     : No extra check on the milestone.
+*               Must still return 'X': once CNEX0002 is active, a blank
+*               return value means not authorized.
+*----------------------------------------------------------------------*
+*BOC By Arnav on 20/12/26
+  sap_x_actvt = 'X'.
+*EOC By Arnav on 20/12/26
+
+
+===== 6 of 8: ZXCN1U10  (EXIT_SAPLCNAU_006) =====
+
+*----------------------------------------------------------------------*
+* Include     : ZXCN1U10
+* Exit        : EXIT_SAPLCNAU_006  (enhancement CNEX0002)
+* Created by  : Arnav Johri                    Date : 20.12.2026
+* Purpose     : No extra check on the PS text.
+*               Must still return 'X': once CNEX0002 is active, a blank
+*               return value means not authorized.
+*----------------------------------------------------------------------*
+*BOC By Arnav on 20/12/26
+  sap_x_actvt = 'X'.
+*EOC By Arnav on 20/12/26
+
+
+===== 7 of 8: ZXCN1U38  (EXIT_SAPLCNAU_007) =====
+
+*----------------------------------------------------------------------*
+* Include     : ZXCN1U38
+* Exit        : EXIT_SAPLCNAU_007  (enhancement CNEX0002)
+* Created by  : Arnav Johri                    Date : 20.12.2026
+* Purpose     : No extra check on the simulation version.
+*               Must still return 'X': once CNEX0002 is active, a blank
+*               return value means not authorized.
+*----------------------------------------------------------------------*
+*BOC By Arnav on 20/12/26
+  sap_x_actvt = 'X'.
+*EOC By Arnav on 20/12/26
+
+
+===== 8 of 8: ZXKAEPU05  (EXIT_SAPLKAEP_005) =====
+
+*----------------------------------------------------------------------*
+* Include     : ZXKAEPU05
+* Exit        : EXIT_SAPLKAEP_005  (enhancement COOMEP01)
+* Created by  : Arnav Johri                    Date : 20.12.2026
+* Purpose     : Company code check per actual line item, project reports (CJI3).
+*               Object Z_PS_BUKRS, fields BUKRS and ACTVT (03).
+*----------------------------------------------------------------------*
+*BOC By Arnav on 20/12/26
+* Runs once per line item, so the result is kept per company code.
+* AUTHORITY_HAS_BEEN_CHECKED stays blank: the standard check still runs.
+  TYPES: BEGIN OF lty_auth,
+           bukrs TYPE bukrs,
+           subrc TYPE sy-subrc,
+         END OF lty_auth.
+  STATICS st_auth TYPE HASHED TABLE OF lty_auth
+                  WITH UNIQUE KEY bukrs.
+  DATA ls_auth TYPE lty_auth.
+
+* PD = project (domain KAEP_OBJ). Cost centre and order reports skip this.
+  IF i_rep_object = 'PD' AND cs_record-bukrs IS NOT INITIAL.
+    READ TABLE st_auth INTO ls_auth
+         WITH TABLE KEY bukrs = cs_record-bukrs.
+    IF sy-subrc <> 0.
+      AUTHORITY-CHECK OBJECT 'Z_PS_BUKRS'
+        ID 'BUKRS' FIELD cs_record-bukrs
+        ID 'ACTVT' FIELD '03'.
+      ls_auth-subrc = sy-subrc.
+      ls_auth-bukrs = cs_record-bukrs.
+      INSERT ls_auth INTO TABLE st_auth.
+    ENDIF.
+    IF ls_auth-subrc <> 0.
+      RAISE no_authority.
+    ENDIF.
+  ENDIF.
+*EOC By Arnav on 20/12/26
+
+
+===== END =====
