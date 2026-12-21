@@ -22,7 +22,8 @@ CJ88 waits for SAP pilot note 1151783. Paste-only (CMOD exit includes + SU21 obj
 
 ## Scope and assumptions
 
-- CNAU exits are limited to sy-tcode CJ20N. CJ02, CJ03, CJ30, reports and jobs are not checked.
+- CNAU exits (ZXCN1U05/06) are limited to sy-tcode CJ20N and CJI3 (CJI3 checks ACTVT 03). CJ02, CJ03, CJ30, other reports and jobs are not checked.
+- 21/12/26: testing showed CJI3 goes through the CNAU exits (ZXCN1U05/06), not ZXKAEPU05, so CJI3 was added to the sy-tcode condition. ZXKAEPU05 left as is.
 - Any activity other than 01 and 03 is checked as 02.
 - A blank company code is not checked.
 - CJI3 checks the company code of the line item, which can differ from that of the WBS element.

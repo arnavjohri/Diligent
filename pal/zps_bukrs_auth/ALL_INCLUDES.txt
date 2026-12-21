@@ -14,7 +14,7 @@ Leave EXIT_SAPDBPSJ_001 and the other EXIT_SAPLKAEP_* exits empty.
 * Include     : ZXCN1U05
 * Exit        : EXIT_SAPLCNAU_001  (enhancement CNEX0002)
 * Created by  : Arnav Johri                    Date : 20.12.2026
-* Purpose     : Company code check on the project definition in CJ20N.
+* Purpose     : Company code check on the project definition, CJ20N/CJI3.
 *               Object Z_PS_BUKRS, fields BUKRS and ACTVT.
 *----------------------------------------------------------------------*
 *BOC By Arnav on 20/12/26
@@ -23,9 +23,11 @@ Leave EXIT_SAPDBPSJ_001 and the other EXIT_SAPLKAEP_* exits empty.
 
   sap_x_actvt = 'X'.
 
-* Scope is CJ20N only. Every other caller keeps the standard result.
+* Scope is CJ20N and CJI3. Every other caller keeps the standard result.
 * A blank company code (new object, not filled yet) is not checked.
-  IF sy-tcode = 'CJ20N' AND sap_proj-vbukr IS NOT INITIAL.
+*  IF sy-tcode = 'CJ20N' AND sap_proj-vbukr IS NOT INITIAL.
+  IF ( sy-tcode = 'CJ20N' OR sy-tcode = 'CJI3' )   "Changes by Arnav on 21/12/26
+     AND sap_proj-vbukr IS NOT INITIAL.                "Changes by Arnav on 21/12/26
 
 * ASSUMPTION: any activity other than create or display is a change
     CASE sap_actvt.
@@ -34,6 +36,10 @@ Leave EXIT_SAPDBPSJ_001 and the other EXIT_SAPLKAEP_* exits empty.
       WHEN OTHERS.
         lv_actvt = '02'.
     ENDCASE.
+* CJI3 is a display report: check display only.
+    IF sy-tcode = 'CJI3'.                          "Changes by Arnav on 21/12/26
+      lv_actvt = '03'.                             "Changes by Arnav on 21/12/26
+    ENDIF.                                         "Changes by Arnav on 21/12/26
 
     AUTHORITY-CHECK OBJECT 'Z_PS_BUKRS'
       ID 'BUKRS' FIELD sap_proj-vbukr
@@ -51,7 +57,7 @@ Leave EXIT_SAPDBPSJ_001 and the other EXIT_SAPLKAEP_* exits empty.
 * Include     : ZXCN1U06
 * Exit        : EXIT_SAPLCNAU_002  (enhancement CNEX0002)
 * Created by  : Arnav Johri                    Date : 20.12.2026
-* Purpose     : Company code check on the WBS element in CJ20N.
+* Purpose     : Company code check on the WBS element, CJ20N/CJI3.
 *               Object Z_PS_BUKRS, fields BUKRS and ACTVT.
 *----------------------------------------------------------------------*
 *BOC By Arnav on 20/12/26
@@ -60,9 +66,11 @@ Leave EXIT_SAPDBPSJ_001 and the other EXIT_SAPLKAEP_* exits empty.
 
   sap_x_actvt = 'X'.
 
-* Scope is CJ20N only. Every other caller keeps the standard result.
+* Scope is CJ20N and CJI3. Every other caller keeps the standard result.
 * A blank company code (new object, not filled yet) is not checked.
-  IF sy-tcode = 'CJ20N' AND sap_prps-pbukr IS NOT INITIAL.
+*  IF sy-tcode = 'CJ20N' AND sap_prps-pbukr IS NOT INITIAL.
+  IF ( sy-tcode = 'CJ20N' OR sy-tcode = 'CJI3' )   "Changes by Arnav on 21/12/26
+     AND sap_prps-pbukr IS NOT INITIAL.                "Changes by Arnav on 21/12/26
 
 * ASSUMPTION: any activity other than create or display is a change
     CASE sap_actvt.
@@ -71,6 +79,10 @@ Leave EXIT_SAPDBPSJ_001 and the other EXIT_SAPLKAEP_* exits empty.
       WHEN OTHERS.
         lv_actvt = '02'.
     ENDCASE.
+* CJI3 is a display report: check display only.
+    IF sy-tcode = 'CJI3'.                          "Changes by Arnav on 21/12/26
+      lv_actvt = '03'.                             "Changes by Arnav on 21/12/26
+    ENDIF.                                         "Changes by Arnav on 21/12/26
 
     AUTHORITY-CHECK OBJECT 'Z_PS_BUKRS'
       ID 'BUKRS' FIELD sap_prps-pbukr
